@@ -50,11 +50,66 @@ export default function GaleriaPage() {
         cargarObras();
     }, [artistaId, categoriaId]);
   
-  return (
+    return (
     <section>
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2 className="mb-0">Galería de obras</h2>
-      </div>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+            <h2 className="mb-0">Galería de obras</h2>
+        </div>
+      
+        {/* Filtros por artista y categoría */}
+        <div className="row g-3 mb-4">
+            <div className="col-md-5">
+            <label htmlFor="filtro-artista" className="form-label">
+                Filtrar por artista
+            </label>
+            <select
+                id="filtro-artista"
+                className="form-select"
+                value={artistaId}
+                onChange={(e) => setArtistaId(e.target.value)}
+            >
+                <option value="">Todos los artistas</option>
+                {artistas.map((artista) => (
+                <option key={artista.id} value={artista.id}>
+                    {artista.nombre}
+                </option>
+                ))}
+            </select>
+            </div>
+
+            <div className="col-md-5">
+            <label htmlFor="filtro-categoria" className="form-label">
+                Filtrar por categoría
+            </label>
+            <select
+                id="filtro-categoria"
+                className="form-select"
+                value={categoriaId}
+                onChange={(e) => setCategoriaId(e.target.value)}
+            >
+                <option value="">Todas las categorías</option>
+                {categorias.map((categoria) => (
+                <option key={categoria.id} value={categoria.id}>
+                    {categoria.nombre}
+                </option>
+                ))}
+            </select>
+            </div>
+
+            <div className="col-md-2 d-flex align-items-end">
+            <button
+                type="button"
+                className="btn btn-outline-secondary w-100"
+                onClick={() => {
+                setArtistaId("");
+                setCategoriaId("");
+                }}
+            >
+                Limpiar
+            </button>
+            </div>
+        </div>
+
       <p className="text-muted">Obras cargadas: {obras.length}</p>
     </section>
   );
