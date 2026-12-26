@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -308,6 +307,7 @@ function ObraDetallePage() {
           </div>
         </div>
       </div>
+          <ComentariosSection obraId={id} />
     </div>
   );
 }
