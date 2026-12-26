@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
 
-export default function GaleriaPage() {
+function GaleriaPage() {
   const [obras, setObras] = useState([]);
   const [artistas, setArtistas] = useState([]);
   const [categorias, setCategorias] = useState([]);
@@ -172,4 +172,6 @@ export default function GaleriaPage() {
     </section>
   );
 }
+
+export default GaleriaPage;
 
