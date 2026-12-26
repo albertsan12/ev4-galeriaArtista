@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 function ObraDetallePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [obra, setObra] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [eliminando, setEliminando] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -25,6 +28,23 @@ function ObraDetallePage() {
 
     cargarObra();
   }, [id]);
+
+    async function handleEliminar() {
+    const confirmar = window.confirm(
+      `¿Seguro que deseas eliminar la obra "${obra.titulo}"?`
+    );
+    if (!confirmar) return;
+
+    setEliminando(true);
+    setError(null);
+    try {
+      await api.delete(`obras/${id}/`);
+      navigate("/");
+    } catch (err) {
+      setError(parseApiError(err));
+      setEliminando(false);
+    }
+  }
 
   if (cargando) {
     return (
@@ -77,6 +97,16 @@ function ObraDetallePage() {
               <p className="card-text">
                 {obra.descripcion || "Sin descripción."}
               </p>
+              <div className="mt-4 d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-danger"
+                  onClick={handleEliminar}
+                  disabled={eliminando}
+                >
+                  {eliminando ? "Eliminando..." : "Eliminar obra"}
+                </button>
+              </div>
             </div>
           </div>
         </div>
