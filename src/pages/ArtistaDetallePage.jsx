@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
+import ArtistaFormModal from "../components/ArtistaFormModal"; 
 
 function ArtistaDetallePage() {
   const { id } = useParams();
@@ -9,6 +10,7 @@ function ArtistaDetallePage() {
   const [obras, setObras] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [editando, setEditando] = useState(false);
 
   useEffect(() => {
     async function cargarDatos() {
@@ -67,9 +69,21 @@ function ArtistaDetallePage() {
           {artista.pais && (
             <p className="text-muted mb-2">{artista.pais}</p>
           )}
+           {artista.contacto && (
+              <p className="text-muted mb-2">
+                <strong>Contacto:</strong> {artista.contacto}
+              </p>
+           )}
           {artista.biografia && (
             <p className="card-text mb-0">{artista.biografia}</p>
           )}
+          <button
+            type="button"
+            className="btn btn-primary btn-sm flex-shrink-0"
+            onClick={() => setEditando(true)}
+          >
+            Editar artista
+          </button>
         </div>
       </div>
 
@@ -109,7 +123,14 @@ function ArtistaDetallePage() {
             </div>
           ))}
         </div>
-      )}
+        )}
+        {editando && (
+          <ArtistaFormModal
+            artista={artista}
+            onClose={() => setEditando(false)}
+            onSaved={(actualizado) => setArtista(actualizado)}
+          />
+        )}
     </div>
   );
 }
