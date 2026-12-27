@@ -10,14 +10,31 @@ function ArtistaFormModal({ artista = null, onClose, onSaved }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
 
-  function validar() {
-    const fields = {};
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    async function handleSubmit(e) {
+        e.preventDefault();
+        setError(null);
 
-    if (!nombre.trim()) fields.nombre = "El nombre es obligatorio.";
-    if (!contacto.trim()) {
-      fields.contacto = "El correo de contacto es obligatorio.";
-    } else if (!emailRegex.test(contacto.trim())) {
-      fields.contacto = "Ingresa un correo válido.";
+        const fields = validar();
+        if (Object.keys(fields).length) return setError({ fields });
+
+        setGuardando(true);
+        try {
+        const payload = {
+            nombre: nombre.trim(),
+            biografia: biografia.trim(),
+            contacto: contacto.trim(),
+        };
+        const res = esEdicion
+            ? await api.patch(`artistas/${artista.id}/`, payload)
+            : await api.post("artistas/", payload);
+
+        onSaved(res.data);
+        onClose();
+        } catch (err) {
+        setError(parseApiError(err));
+        } finally {
+        setGuardando(false);
+        }
     }
     return fields;
+}
