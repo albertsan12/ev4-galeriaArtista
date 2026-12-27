@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import api, { parseApiError } from "../services/api";
+import { Link } from "react-router-dom";
+import ExposicionFormModal from "../components/ExposicionFormModal";
 
 function ExposicionesPage() {
   const [exposiciones, setExposiciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [mostrarModal, setMostrarModal] = useState(false);
 
   useEffect(() => {
     async function cargarExposiciones() {
@@ -40,6 +43,13 @@ function ExposicionesPage() {
     <div>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="mb-0">Exposiciones</h2>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setMostrarModal(true)}
+        >
+          + Nueva exposición
+        </button>
       </div>
 
       {exposiciones.length === 0 ? (
@@ -62,12 +72,41 @@ function ExposicionesPage() {
                   {expo.descripcion && (
                     <p className="card-text">{expo.descripcion}</p>
                   )}
+                    <div className="mt-auto pt-2 border-top">
+                      <strong className="small d-block mb-1">
+                        Obras incluidas ({expo.obras?.length || 0}):
+                      </strong>
+                      {!expo.obras || expo.obras.length === 0 ? (
+                        <span className="text-muted small">Sin obras</span>
+                      ) : (
+                        <ul className="list-unstyled small mb-0">
+                          {expo.obras.map((obra) => {
+                            const idObra = typeof obra === "object" ? obra.id : obra;
+                            const tituloObra =
+                              typeof obra === "object" ? obra.titulo : `Obra #${obra}`;
+                            return (
+                              <li key={idObra}>
+                                <Link to={`/obras/${idObra}`}>{tituloObra}</Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
                 </div>
               </div>
             </div>
           ))}
         </div>
       )}
+        {mostrarModal && (
+          <ExposicionFormModal
+            onClose={() => setMostrarModal(false)}
+            onCreated={(nuevaExpo) =>
+              setExposiciones((prev) => [nuevaExpo, ...prev])
+            }
+          />
+        )}
     </div>
   );
 }
