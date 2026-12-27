@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
 import ArtistaFormModal from "../components/ArtistaFormModal"; 
 
 function ArtistaDetallePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const [artista, setArtista] = useState(null);
   const [obras, setObras] = useState([]);
   const [cargando, setCargando] = useState(true);
+   const [eliminando, setEliminando] = useState(false);
   const [error, setError] = useState(null);
   const [editando, setEditando] = useState(false);
 
@@ -33,6 +35,23 @@ function ArtistaDetallePage() {
     cargarDatos();
   }, [id]);
 
+  async function handleEliminar() {
+    const confirmar = window.confirm(
+      `¿Seguro que deseas eliminar al artista "${artista?.nombre}"? También se eliminarán todas sus obras (${obras.length}).`
+    );
+    if (!confirmar) return;
+
+    setEliminando(true);
+    setError(null);
+    try {
+      await api.delete(`artistas/${id}/`);
+      navigate("/artistas");
+    } catch (err) {
+      setError(parseApiError(err));
+      setEliminando(false);
+    }
+  }
+
   if (cargando) {
     return (
       <div className="text-center py-5">
@@ -42,7 +61,7 @@ function ArtistaDetallePage() {
     );
   }
 
-  if (error) {
+  if (error && !artista) {
     return (
       <div>
         <div className="alert alert-danger">{error.general}</div>
@@ -63,6 +82,10 @@ function ArtistaDetallePage() {
         </Link>
       </div>
 
+      {error?.general && (
+        <div className="alert alert-danger">{error.general}</div>
+      )}
+
       <div className="card shadow-sm mb-4">
         <div className="card-body">
           <h2 className="card-title mb-1">{artista.nombre}</h2>
@@ -77,13 +100,25 @@ function ArtistaDetallePage() {
           {artista.biografia && (
             <p className="card-text mb-0">{artista.biografia}</p>
           )}
-          <button
-            type="button"
-            className="btn btn-primary btn-sm flex-shrink-0"
-            onClick={() => setEditando(true)}
-          >
-            Editar artista
-          </button>
+
+          <div className="d-flex gap-2">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm flex-shrink-0"
+              onClick={() => setEditando(true)}
+              disabled={eliminando}
+            >
+              Editar artista
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-danger btn-sm flex-shrink-0"
+              onClick={handleEliminar}
+              disabled={eliminando}
+            >
+              {eliminando ? "Eliminando..." : "Eliminar artista"}
+            </button>
+          </div>
         </div>
       </div>
 
