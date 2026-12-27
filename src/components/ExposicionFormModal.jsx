@@ -23,13 +23,44 @@ function ExposicionFormModal({ onClose, onCreated }) {
     cargarObras();
   }, []);
 
-  function validar() {
-    const fields = {};
-    if (!titulo.trim()) fields.titulo = "El título es obligatorio.";
-    if (!fechaInicio) fields.fecha_inicio = "La fecha de inicio es obligatoria.";
-    if (fechaInicio && fechaFin && fechaFin < fechaInicio) {
-      fields.fecha_fin =
-        "La fecha de término no puede ser anterior a la de inicio.";
+    function validar() {
+        const fields = {};
+        if (!titulo.trim()) fields.titulo = "El título es obligatorio.";
+        if (!fechaInicio) fields.fecha_inicio = "La fecha de inicio es obligatoria.";
+        if (fechaInicio && fechaFin && fechaFin < fechaInicio) {
+        fields.fecha_fin =
+            "La fecha de término no puede ser anterior a la de inicio.";
+        }
     }
-    return fields;
-  }
+    
+    function toggleObra(id) {
+        setObrasSeleccionadas((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        );
+    }
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+        setError(null);
+
+        const fields = validar();
+        if (Object.keys(fields).length) return setError({ fields });
+
+        setGuardando(true);
+        try {
+        const res = await api.post("exposiciones/", {
+            titulo: titulo.trim(),
+            descripcion: descripcion.trim(),
+            fecha_inicio: fechaInicio,
+            fecha_fin: fechaFin || null,
+            obras: obrasSeleccionadas,
+        });
+        onCreated(res.data);
+        onClose();
+        } catch (err) {
+        setError(parseApiError(err));
+        } finally {
+        setGuardando(false);
+        }
+    }
+}
