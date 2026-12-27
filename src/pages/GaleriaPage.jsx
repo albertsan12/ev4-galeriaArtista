@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
+import CategoriaFormModal from "../components/CategoriaFormModal";
 
 function GaleriaPage() {
   const [obras, setObras] = useState([]);
@@ -12,6 +13,7 @@ function GaleriaPage() {
 
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  
   
     // Carga inicial de selects (artistas y categorías)
     useEffect(() => {
@@ -52,7 +54,7 @@ function GaleriaPage() {
         cargarObras();
     }, [artistaId, categoriaId]);
   
-    return (
+  return (
     <section>
         <div className="d-flex justify-content-between align-items-center mb-3">
             <h2 className="mb-0">Galería de obras</h2>
@@ -98,7 +100,7 @@ function GaleriaPage() {
                 </select>
             </div>
 
-            <div className="col-md-2 d-flex align-items-end">
+             <div className="col-md-2 d-flex align-items-end gap-2">
                 <button
                     type="button"
                     className="btn btn-outline-secondary w-100"
@@ -109,8 +111,16 @@ function GaleriaPage() {
                 >
                     Limpiar
                 </button>
-            </div>
-        </div>
+                
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary w-100"
+                  onClick={() => setMostrarModalCategoria(true)}
+                >
+                  + Categoría
+                </button>
+             </div>
+       </div>
   
        {/* Error de API o red */}
       {error && (
@@ -168,6 +178,17 @@ function GaleriaPage() {
             </div>
           ))}
         </div>
+      )}
+      {mostrarModalCategoria && (
+        <CategoriaFormModal
+          onClose={() => setMostrarModalCategoria(false)}
+          onCreated={(nuevaCat) => {
+            setCategorias((prev) =>
+              prev.some((c) => c.id === nuevaCat.id) ? prev : [...prev, nuevaCat]
+            );
+            setCategoriaId(String(nuevaCat.id)); // <-- usa setCategoriaId (tu estado real)
+          }}
+        />
       )}
     </section>
   );
