@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { parseApiError } from "../services/api";
+import ArtistaFormModal from "../components/ArtistaFormModal"
 
 function ArtistasPage() {
   const [artistas, setArtistas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [mostrarModal, setMostrarModal] = useState(false);
 
   useEffect(() => {
     async function cargarArtistas() {
@@ -24,6 +26,21 @@ function ArtistasPage() {
     cargarArtistas();
   }, []);
 
+  async function handleEliminar(artista) {
+    const confirmar = window.confirm(
+      `¿Eliminar a "${artista.nombre}"?\n\nADVERTENCIA: También se eliminarán todas sus obras.`
+    );
+    if (!confirmar) return;
+
+    setError(null);
+    try {
+      await api.delete(`artistas/${artista.id}/`);
+      setArtistas((prev) => prev.filter((a) => a.id !== artista.id));
+    } catch (err) {
+      setError(parseApiError(err));
+    }
+  }
+
   if (cargando) {
     return (
       <div className="text-center py-5">
@@ -41,6 +58,13 @@ function ArtistasPage() {
     <div>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="mb-0">Artistas</h2>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setMostrarModal(true)}
+        >
+          + Nuevo artista
+        </button>
       </div>
 
       {artistas.length === 0 ? (
@@ -68,6 +92,12 @@ function ArtistasPage() {
             </div>
           ))}
         </div>
+      )}
+      {mostrarModal && (
+        <ArtistaFormModal
+          onClose={() => setMostrarModal(false)}
+          onSaved={(nuevo) => setArtistas((prev) => [...prev, nuevo])}
+        />
       )}
     </div>
   );
