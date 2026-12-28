@@ -23,48 +23,49 @@ function ExposicionFormModal({ onClose, onCreated }) {
     cargarObras();
   }, []);
 
-    function validar() {
-        const fields = {};
-        if (!titulo.trim()) fields.titulo = "El título es obligatorio.";
-        if (!fechaInicio) fields.fecha_inicio = "La fecha de inicio es obligatoria.";
-        if (fechaInicio && fechaFin && fechaFin < fechaInicio) {
-        fields.fecha_fin =
-            "La fecha de término no puede ser anterior a la de inicio.";
-        }
+  function validar() {
+    const fields = {};
+    if (!titulo.trim()) fields.titulo = "El título es obligatorio.";
+    if (!fechaInicio) fields.fecha_inicio = "La fecha de inicio es obligatoria.";
+    if (fechaInicio && fechaFin && fechaFin < fechaInicio) {
+      fields.fecha_fin =
+        "La fecha de término no puede ser anterior a la de inicio.";
     }
+    return fields;
+  }
 
-    function toggleObra(id) {
-        setObrasSeleccionadas((prev) =>
-        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        );
+  function toggleObra(id) {
+    setObrasSeleccionadas((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError(null);
+
+    const fields = validar();
+    if (Object.keys(fields).length) return setError({ fields });
+
+    setGuardando(true);
+    try {
+      const res = await api.post("exposiciones/", {
+        titulo: titulo.trim(),
+        descripcion: descripcion.trim(),
+        fecha_inicio: fechaInicio,
+        fecha_fin: fechaFin || null,
+        obras: obrasSeleccionadas,
+      });
+      onCreated(res.data);
+      onClose();
+    } catch (err) {
+      setError(parseApiError(err));
+    } finally {
+      setGuardando(false);
     }
+  }
 
-    async function handleSubmit(e) {
-        e.preventDefault();
-        setError(null);
-
-        const fields = validar();
-        if (Object.keys(fields).length) return setError({ fields });
-
-        setGuardando(true);
-        try {
-        const res = await api.post("exposiciones/", {
-            titulo: titulo.trim(),
-            descripcion: descripcion.trim(),
-            fecha_inicio: fechaInicio,
-            fecha_fin: fechaFin || null,
-            obras: obrasSeleccionadas,
-        });
-        onCreated(res.data);
-        onClose();
-        } catch (err) {
-        setError(parseApiError(err));
-        } finally {
-        setGuardando(false);
-        }
-    }
-
-      return (
+  return (
     <div
       className="modal show d-block"
       tabIndex="-1"
@@ -84,7 +85,9 @@ function ExposicionFormModal({ onClose, onCreated }) {
               )}
 
               <div className="mb-3">
-                <label htmlFor="expo-titulo" className="form-label">Título *</label>
+                <label htmlFor="expo-titulo" className="form-label">
+                  Título *
+                </label>
                 <input
                   id="expo-titulo"
                   className={`form-control ${error?.fields?.titulo ? "is-invalid" : ""}`}
@@ -98,7 +101,9 @@ function ExposicionFormModal({ onClose, onCreated }) {
 
               <div className="row g-3 mb-3">
                 <div className="col-md-6">
-                  <label htmlFor="expo-inicio" className="form-label">Fecha de inicio *</label>
+                  <label htmlFor="expo-inicio" className="form-label">
+                    Fecha de inicio *
+                  </label>
                   <input
                     id="expo-inicio"
                     type="date"
@@ -111,7 +116,9 @@ function ExposicionFormModal({ onClose, onCreated }) {
                   )}
                 </div>
                 <div className="col-md-6">
-                  <label htmlFor="expo-fin" className="form-label">Fecha de término</label>
+                  <label htmlFor="expo-fin" className="form-label">
+                    Fecha de término
+                  </label>
                   <input
                     id="expo-fin"
                     type="date"
@@ -126,7 +133,9 @@ function ExposicionFormModal({ onClose, onCreated }) {
               </div>
 
               <div className="mb-3">
-                <label htmlFor="expo-desc" className="form-label">Descripción</label>
+                <label htmlFor="expo-desc" className="form-label">
+                  Descripción
+                </label>
                 <textarea
                   id="expo-desc"
                   rows="2"
@@ -136,7 +145,10 @@ function ExposicionFormModal({ onClose, onCreated }) {
                 />
               </div>
 
-              <div className="border rounded p-2" style={{ maxHeight: "190px", overflowY: "auto" }}>
+              <div
+                className="border rounded p-2"
+                style={{ maxHeight: "190px", overflowY: "auto" }}
+              >
                 {obras.map((obra) => (
                   <div key={obra.id} className="form-check">
                     <input
@@ -146,7 +158,10 @@ function ExposicionFormModal({ onClose, onCreated }) {
                       checked={obrasSeleccionadas.includes(obra.id)}
                       onChange={() => toggleObra(obra.id)}
                     />
-                    <label htmlFor={`expo-obra-${obra.id}`} className="form-check-label">
+                    <label
+                      htmlFor={`expo-obra-${obra.id}`}
+                      className="form-check-label"
+                    >
                       {obra.titulo}
                     </label>
                   </div>
@@ -155,10 +170,19 @@ function ExposicionFormModal({ onClose, onCreated }) {
             </div>
 
             <div className="modal-footer">
-              <button type="button" className="btn btn-secondary" onClick={onClose} disabled={guardando}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={onClose}
+                disabled={guardando}
+              >
                 Cancelar
               </button>
-              <button type="submit" className="btn btn-primary" disabled={guardando}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={guardando}
+              >
                 {guardando ? "Guardando..." : "Crear exposición"}
               </button>
             </div>
@@ -170,5 +194,3 @@ function ExposicionFormModal({ onClose, onCreated }) {
 }
 
 export default ExposicionFormModal;
-
-

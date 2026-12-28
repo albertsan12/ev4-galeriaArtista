@@ -13,6 +13,7 @@ function GaleriaPage() {
 
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [mostrarModalCategoria, setMostrarModalCategoria] = useState(false);
   
   
     // Carga inicial de selects (artistas y categorías)

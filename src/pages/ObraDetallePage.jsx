@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api, { parseApiError } from "../services/api";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import ComentariosSection from "../components/ComentariosSection";
 
 function ObraDetallePage() {
   const { id } = useParams();

@@ -10,12 +10,31 @@ function ArtistaFormModal({ artista = null, onClose, onSaved }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
 
+    function validar() {
+        const fields = {};
+        if (!nombre.trim()) {
+        fields.nombre = "El nombre es obligatorio.";
+        }
+
+        const correo = contacto.trim();
+        if (!correo) {
+        fields.contacto = "El correo de contacto es obligatorio.";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+        fields.contacto = "Ingresa un correo válido (ej. nombre@correo.cl).";
+        }
+
+        return fields;
+    }
+
     async function handleSubmit(e) {
         e.preventDefault();
         setError(null);
 
         const fields = validar();
-        if (Object.keys(fields).length) return setError({ fields });
+        if (Object.keys(fields).length) {
+        setError({ fields });
+        return;
+        }
 
         setGuardando(true);
         try {
@@ -81,14 +100,7 @@ function ArtistaFormModal({ artista = null, onClose, onSaved }) {
                                 />
                             </div>
                         </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-secondary" onClick={onClose} disabled={guardando}>
-                                Cancelar
-                            </button>
-                            <button type="submit" className="btn btn-primary" disabled={guardando}>
-                                {guardando ? "Guardando..." : esEdicion ? "Guardar cambios" : "Crear artista"}
-                            </button>
-                        </div>
+
                         <div className="modal-footer">
                             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={guardando}>
                                 Cancelar
